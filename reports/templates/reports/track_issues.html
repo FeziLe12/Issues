@@ -1,0 +1,16 @@
+{% for issue in issues %}
+<div style="border:1px solid black; padding:10px; margin-bottom:10px;">
+  <p><strong>Issue:</strong> {{ issue.issue_type }}</p>
+  <p><strong>Location:</strong> {{ issue.location }}</p>
+  <p><strong>Status:</strong> {{ issue.status }}</p>
+
+  <a href="{% url 'issue_detail' issue.id %}">
+    <button>View More Details</button>
+  </a>
+</div>
+{% endfor %}
+<a href="/report/" style="text-decoration:none;">
+  <button style="background-color:green; color:white; padding:8px 15px; border:none; border-radius:5px;">
+    Report a New Issue
+  </button>
+</a>

@@ -1,0 +1,134 @@
+<h1>Report an Issue</h1>
+
+<form id="reportForm" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
+  {% csrf_token %}
+
+  <label>Issue Type:</label><br>
+  <select id="issue" name="issue" class="big-input" required>
+    <option value="" disabled selected>--Select Issue Type--</option>
+    <option value="streetlights">Streetlights</option>
+    <option value="water_leaks">Water Leaks</option>
+    <option value="waste_sanitation">Waste & Sanitation</option>
+    <option value="roads_potholes">Roads & Potholes</option>
+    <option value="env_health">Environment & Public Health</option>
+    <option value="parks_trees">Parks, Trees, & Biodiversity</option>
+    <option value="electricity">Electricity</option>
+    <option value="infra_projects">Infrastructure Projects</option>
+  </select><br><br>
+
+  <div id="subIssueDiv" style="display:none;">
+    <label for="subIssue">Sub-Issue:</label><br>
+    <select id="subIssue" name="subIssue" class="big-input" required>
+    </select><br><br>
+  </div>
+
+  <label for="location">Location:</label><br>
+  <input type="text" id="location" name="location" class="big-input" style="margin-bottom: 6px;" required><br>
+  <button type="button" onclick="getLocation()">Use My Current Location</button><br><br>
+
+  <label>Description:</label><br>
+  <textarea name="description" class="big-textarea" placeholder="Describe issue" required></textarea><br><br>
+
+  <label for="phone">Cellphone Number:</label><br>
+  <input type="tel" id="phone" name="phone" class="big-input" placeholder="0123456789"
+    pattern="\d{10}" title="Enter a 10-digit cellphone number" required><br><br>
+
+  <label for="image">Upload Photo (optional):</label><br>
+  <input type="file" id="image" name="image" accept="image/*"><br><br>
+
+  <button type="submit" class="subm-butt">Submit Report</button>
+</form>
+
+<a href="/track/" style="text-decoration:none;">
+  <button type="button" style="background-color:green; color:white; padding:8px 15px; border:none; border-radius:5px;">
+    Go to Track Issues
+  </button>
+</a>
+
+<script>
+  function getLocation() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(fillLocation, showError);
+    } else {
+      alert("Geolocation not supported");
+    }
+  }
+
+  function fillLocation(position) {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    document.getElementById("location").value = lat + ", " + lon;
+    alert("Location captured!");
+  }
+
+  function showError(error) {
+    switch (error.code) {
+      case error.PERMISSION_DENIED: alert("You denied the request for location."); break;
+      case error.POSITION_UNAVAILABLE: alert("Location unavailable."); break;
+      case error.TIMEOUT: alert("Request timed out."); break;
+      default: alert("Unknown error."); break;
+    }
+  }
+
+  const phoneInput = document.getElementById("phone");
+  phoneInput.addEventListener("input", function () {
+    this.value = this.value.replace(/\D/g, '').slice(0,10);
+  });
+
+  const subIssues = {
+    "roads_potholes": ["--Select Roads & Potholes Issue--", "Faded Road Markings", "Traffic Sign Damaged", "Pothole", "Sinkhole", "Pavement Damage", "Other (Please specify under description)"],
+    "water_leaks": ["--Select Water Leaks Issue--", "Burst Pipe", "Water meter damage", "Localised water outage", "Other (Please specify under description)"],
+    "streetlights": ["--Select Streetlights Issue--", "Light not working", "Light Fitting missing/stolen", "Cable Theft from Pole", "Pole Damage", "Other (Please specify under description)"],
+    "parks_trees": ["--Select Parks, Trees & Biodiversity Issue--", "Fallen trees", "Overgrown verge/park maintenance", "Illegal tree felling", "Playground equipment broken", "Other (Please specify under description)"],
+    "electricity": ["--Select Electricity Issue--", "Localised electricity outage", "Illegal connection/tampering suspected", "Substation fault suspected", "Exposed live cable/damaged kiosk", "Traffic lights broken", "Other (Please specify under description)"],
+    "infra_projects": ["--Select Infrastructure Projects Issue--", "Incomplete Projects", "Abandoned site/contractor not on site", "Infrastructure Damage", "Open or unsecured trenches", "Missing barricades/inadequate site fencing", "Missing/poor signage at works area",
+      "Stormwater control failure", "Inadequate traffic accommodation", "Temporary works left in roadway/sidewalk", "No personal protection equipment", "Other (Please specify under description)"],
+    "env_health": ["--Select Environment & Public Health Issue--", "Hazardous waste", "Water pollution", "Sewage into rivers", "Oil/fuel spill", "Asbestos exposure/illegal removal", "Illegal Trading", "Other (Please specify under description)"],
+    "waste_sanitation": ["--Select Waste & Sanitation Issue--", "Storm drain blocked/damaged", "Sewage leak", "Illegal dumping", "Other (Please specify under description)"]
+  };
+
+  const issueSelect = document.getElementById("issue");
+  const subDiv = document.getElementById("subIssueDiv");
+  const subSelect = document.getElementById("subIssue");
+
+  issueSelect.addEventListener("change", function () {
+    const selected = this.value;
+
+    subSelect.innerHTML = "";
+    if (selected && subIssues[selected]) {
+      subDiv.style.display = "block";
+      subIssues[selected].forEach((sub, idx) => {
+        const option = document.createElement("option");
+        option.value = idx === 0 ? "" : sub; 
+        option.text = sub;
+        if (idx === 0) { option.disabled = true; option.selected = true; }
+        subSelect.appendChild(option);
+      });
+    } else {
+      subDiv.style.display = "none";
+    }
+  });
+
+  function validateForm() {
+    const issue = document.getElementById('issue').value;
+    const subIssueDiv = document.getElementById('subIssueDiv');
+    const subIssue = document.getElementById('subIssue').value;
+    const location = document.getElementById('location').value.trim();
+    const description = document.querySelector('textarea[name="description"]').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+
+    if (!issue) { alert("Please select an Issue Type."); return false; }
+    if (subIssueDiv.style.display !== 'none' && (!subIssue || subIssue === "")) { alert("Please select a Sub-Issue."); return false; }
+    if (!location) { alert("Please enter a Location."); return false; }
+    if (!description) { alert("Please enter a Description."); return false; }
+    if (!phone.match(/^\d{10}$/)) { alert("Please enter a valid 10-digit cellphone number."); return false; }
+
+    return true;
+  }
+</script>
+
+<style>
+  .big-input { width: 320px; height: 29px; font-size: 14px; padding: 5px; }
+  .big-textarea { width: 300px; height: 120px; font-size: 14px; padding: 5px; }
+  .subm-butt { width: 170px; height: 29px; padding: 5px; background-color: green; color:white; border:none; border-radius:5px; }
+</style>

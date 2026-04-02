@@ -1,0 +1,19 @@
+<h2>Issue Details</h2>
+
+<div style="border:1px solid black; padding:10px; margin-bottom:10px;">
+  <p><strong>Issue:</strong> {{ issue.issue_type }}</p>
+  <p><strong>Sub-Issue:</strong> {{ issue.sub_issue }}</p>
+  <p><strong>Location:</strong> {{ issue.location }}</p>
+  <p><strong>Description:</strong> {{ issue.description }}</p>
+  <p><strong>Phone:</strong> {{ issue.phone }}</p>
+  <p><strong>Status:</strong> {{ issue.status }}</p>
+  <p><strong>Reported At:</strong> {{ issue.created_at|date:"D, d M Y H:i" }}</p>
+  {% if issue.image %}
+<p><strong>Image:</strong></p>
+<img src="{{ issue.image.url }}" alt="Issue Image" style="max-width:300px; border:1px solid #ccc; padding:5px;">
+{% endif %}
+</div>
+
+<a href="{% url 'track_issues' %}">
+  <button style="background-color:green; color:white; padding:8px 15px; border:none; border-radius:5px;">Back to List</button>
+</a>
